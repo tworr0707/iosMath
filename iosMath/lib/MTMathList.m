@@ -66,6 +66,8 @@ static NSString* typeToText(MTMathAtomType type) {
             return @"Stack";
         case kMTMathAtomText:
             return @"Text";
+        case kMTMathAtomBoxed:
+            return @"Boxed";
         case kMTMathAtomBoundary:
             return @"Boundary";
         case kMTMathAtomSpace:
@@ -152,6 +154,9 @@ static NSString* fractionCommandForDelimiterPair(NSString* leftDelimiter, NSStri
         case kMTMathAtomText:
             return [[MTTextAtom alloc] initWithText:value ?: @""
                                              style:kMTTextStyleRoman];
+
+        case kMTMathAtomBoxed:
+            return [[MTBoxed alloc] init];
 
         case kMTMathAtomSpace:
             return [[MTMathSpace alloc] initWithSpace:0];
@@ -484,6 +489,17 @@ static NSString* fractionCommandForDelimiterPair(NSString* leftDelimiter, NSStri
     self = [super initWithType:kMTMathAtomLargeOperator value:value];
     if (self) {
         _limits = limits;
+        _operatorName = nil;
+    }
+    return self;
+}
+
+- (instancetype)initWithOperatorName:(NSString *)name limits:(BOOL)limits
+{
+    self = [super initWithType:kMTMathAtomLargeOperator value:name ?: @""];
+    if (self) {
+        _limits = limits;
+        _operatorName = [name copy] ?: @"";
     }
     return self;
 }
@@ -502,17 +518,77 @@ static NSString* fractionCommandForDelimiterPair(NSString* leftDelimiter, NSStri
 {
     MTLargeOperator* op = [super copyWithZone:zone];
     op->_limits = self.limits;
+    op->_operatorName = [self.operatorName copy];
     return op;
 }
 
 - (void)appendLaTeXToString:(NSMutableString *)str
 {
+    if (self.operatorName) {
+        [str appendString:(self.limits ? @"\\operatorname*{" : @"\\operatorname{")];
+        NSCharacterSet* escapable = [MTTextAtom latexEscapableCharacterSet];
+        for (NSUInteger i = 0; i < self.operatorName.length; i++) {
+            unichar character = [self.operatorName characterAtIndex:i];
+            if ([escapable characterIsMember:character]) {
+                [str appendFormat:@"\\%C", character];
+            } else {
+                [str appendFormat:@"%C", character];
+            }
+        }
+        [str appendString:@"}"];
+        return;
+    }
     NSString* command = [MTMathAtomFactory latexSymbolNameForAtom:self];
     MTLargeOperator* originalOp = (MTLargeOperator*) [MTMathAtomFactory atomForLatexSymbolName:command];
     [str appendFormat:@"\\%@ ", command];
     if (originalOp.limits != self.limits) {
         [str appendString:(self.limits ? @"\\limits " : @"\\nolimits ")];
     }
+}
+
+@end
+
+#pragma mark - MTBoxed
+
+@implementation MTBoxed
+
+- (instancetype)init
+{
+    return [super initWithType:kMTMathAtomBoxed value:@""];
+}
+
+- (instancetype)initWithType:(MTMathAtomType)type value:(NSString *)value
+{
+    if (type == kMTMathAtomBoxed) {
+        return [self init];
+    }
+    @throw [NSException exceptionWithName:@"InvalidMethod"
+                                   reason:@"[MTBoxed initWithType:value:] cannot be called. Use [MTBoxed init] instead."
+                                 userInfo:nil];
+}
+
+- (NSString *)stringValue
+{
+    return [NSString stringWithFormat:@"\\boxed{%@}", self.innerList.stringValue ?: @""];
+}
+
+- (id)copyWithZone:(NSZone *)zone
+{
+    MTBoxed* boxed = [super copyWithZone:zone];
+    boxed.innerList = [self.innerList copyWithZone:zone];
+    return boxed;
+}
+
+- (instancetype)finalized
+{
+    MTBoxed* boxed = [super finalized];
+    boxed.innerList = boxed.innerList.finalized;
+    return boxed;
+}
+
+- (void)appendLaTeXToString:(NSMutableString *)str
+{
+    [str appendFormat:@"\\boxed{%@}", [MTMathListBuilder mathListToString:self.innerList]];
 }
 
 @end

@@ -50,6 +50,7 @@ NSUInteger getInterElementSpaceArrayIndexForType(MTMathAtomType type, BOOL row) 
     switch (type) {
         case kMTMathAtomColor:
         case kMTMathAtomColorbox:
+        case kMTMathAtomBoxed:
         case kMTMathAtomOrdinary:
         case kMTMathAtomPlaceholder:   // A placeholder is treated as ordinary
         case kMTMathAtomText:          // Text blocks are spaced as Ord
@@ -676,6 +677,30 @@ static void getBboxDetails(CGRect bbox, CGFloat* ascent, CGFloat* descent)
                 display.position = _currentPosition;
                 _currentPosition.x += display.width;
                 [_displayAtoms addObject:display];
+                break;
+            }
+
+            case kMTMathAtomBoxed: {
+                if (_currentLine.length > 0) {
+                    [self addDisplayLine];
+                }
+                [self addInterElementSpace:prevNode currentType:atom.type];
+                MTBoxed* boxedAtom = (MTBoxed*)atom;
+                MTMathListDisplay* inner = [MTTypesetter createLineForMathList:boxedAtom.innerList
+                                                                          font:_font
+                                                                         style:_style];
+                CGFloat thickness = _styleFont.mathTable.overbarRuleThickness;
+                CGFloat padding = 3.0 * _styleFont.mathTable.muUnit;
+                MTBoxDisplay* display = [[MTBoxDisplay alloc] initWithInner:inner
+                                                                    padding:padding
+                                                              lineThickness:thickness
+                                                                   position:_currentPosition
+                                                                      range:boxedAtom.indexRange];
+                _currentPosition.x += display.width;
+                [_displayAtoms addObject:display];
+                if (atom.subScript || atom.superScript) {
+                    [self makeScripts:atom display:display index:boxedAtom.indexRange.location delta:0];
+                }
                 break;
             }
 

@@ -924,6 +924,7 @@ NSString *const MTSymbolDegree = @"\u00B0"; // \circ
                     @"dotsb" : @"cdots",
                     @"dotsm" : @"cdots",
                     @"dotsi" : @"ldots",
+                    @"dots" : @"ldots",
                     @"square" : @"Box",
                     @"vartriangle" : @"triangle",
                     @"nsucccurlyeq" : @"nsucceq",

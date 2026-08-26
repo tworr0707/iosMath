@@ -66,6 +66,8 @@ typedef NS_ENUM(NSUInteger, MTMathAtomType)
     /// \textit, \textsf, \texttt. Captured raw at parse time; the body cannot
     /// contain math.
     kMTMathAtomText = 19,
+    /// A framed mathematical expression produced by \boxed{...}.
+    kMTMathAtomBoxed = 20,
 
     // Atoms after this point do not support subscripts or superscripts
 
@@ -310,11 +312,27 @@ typedef NS_ENUM(NSUInteger, MTFractionAlignment) {
  */
 - (instancetype) initWithValue:(NSString*) value limits:(BOOL) limits NS_DESIGNATED_INITIALIZER;
 
+/** Initialize an operator declared with \operatorname or \operatorname*.
+ The name is rendered upright with operator spacing. */
+- (instancetype) initWithOperatorName:(NSString*) name limits:(BOOL) limits NS_DESIGNATED_INITIALIZER;
+
 /** Indicates whether the limits (if present) should be displayed
  above and below the operator in display mode.  If limits is false
  then the limits (if present) and displayed like a regular subscript/superscript.
  */
 @property (nonatomic) BOOL limits;
+
+/** The source name for a custom operator, or nil for a built-in operator. */
+@property (nonatomic, nullable, readonly, copy) NSString* operatorName;
+
+@end
+
+/** A framed mathematical expression produced by \boxed{...}. */
+@interface MTBoxed : MTMathAtom
+
+- (instancetype)init NS_DESIGNATED_INITIALIZER;
+
+@property (nonatomic, nullable) MTMathList* innerList;
 
 @end
 

@@ -91,6 +91,29 @@ final class MTMathListBuilderTests: XCTestCase {
         let latex = MTMathListBuilder.mathList(toString: list)
         XCTAssertFalse(latex.isEmpty)
     }
+
+    func testOperatorNameAndBoxedExpressionsRoundTrip() throws {
+        let operatorExpression = try XCTUnwrap(
+            MTMathListBuilder.build(from: #"\operatorname{diag}(p)-pp^\top"#)
+        )
+        XCTAssertEqual(
+            MTMathListBuilder.mathList(toString: operatorExpression),
+            #"\operatorname{diag}(p)-pp^{\top }"#
+        )
+
+        let limitOperator = try XCTUnwrap(
+            MTMathListBuilder.build(from: #"\operatorname*{argmax}_{x}"#)
+        )
+        XCTAssertTrue((limitOperator.atoms.first as? MTLargeOperator)?.limits == true)
+
+        let boxed = try XCTUnwrap(MTMathListBuilder.build(from: #"\boxed{x^2}"#))
+        XCTAssertEqual(MTMathListBuilder.mathList(toString: boxed), #"\boxed{x^{2}}"#)
+    }
+
+    func testGenericDotsAliasIsRenderable() throws {
+        let list = try XCTUnwrap(MTMathListBuilder.build(from: #"x_1,\dots,x_n"#))
+        XCTAssertEqual(MTMathListBuilder.mathList(toString: list), #"x_{1},\ldots ,x_{n}"#)
+    }
 }
 
 final class MTMathAtomFactoryTests: XCTestCase {

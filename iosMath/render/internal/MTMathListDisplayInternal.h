@@ -129,6 +129,22 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface MTBoxDisplay : MTDisplay
+
+- (instancetype)initWithInner:(MTMathListDisplay*)inner
+                       padding:(CGFloat)padding
+                 lineThickness:(CGFloat)lineThickness
+                      position:(CGPoint)position
+                         range:(NSRange)range NS_DESIGNATED_INITIALIZER;
+
+- (instancetype)init NS_UNAVAILABLE;
+
+@property (nonatomic, readonly) MTMathListDisplay* inner;
+@property (nonatomic, readonly) CGFloat padding;
+@property (nonatomic, readonly) CGFloat lineThickness;
+
+@end
+
 @interface MTAccentDisplay ()
 
 - (instancetype)initWithAccent:(MTGlyphDisplay*) glyph accentee:(MTMathListDisplay*) accentee range:(NSRange) range NS_DESIGNATED_INITIALIZER;

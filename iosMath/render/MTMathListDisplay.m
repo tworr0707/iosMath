@@ -776,6 +776,61 @@ static BOOL isIos6Supported(void) {
 
 @end
 
+#pragma mark - MTBoxDisplay
+
+@implementation MTBoxDisplay
+
+- (instancetype)initWithInner:(MTMathListDisplay *)inner
+                       padding:(CGFloat)padding
+                 lineThickness:(CGFloat)lineThickness
+                      position:(CGPoint)position
+                         range:(NSRange)range
+{
+    self = [super init];
+    if (self) {
+        _inner = inner;
+        _padding = padding;
+        _lineThickness = lineThickness;
+        self.position = position;
+        self.range = range;
+        self.ascent = inner.ascent + padding + lineThickness;
+        self.descent = inner.descent + padding + lineThickness;
+        self.width = inner.width + 2 * (padding + lineThickness);
+    }
+    return self;
+}
+
+- (void)setTextColor:(MTColor *)textColor
+{
+    [super setTextColor:textColor];
+    self.inner.textColor = textColor;
+}
+
+- (void)setPosition:(CGPoint)position
+{
+    super.position = position;
+    self.inner.position = CGPointMake(
+        position.x + self.padding + self.lineThickness,
+        position.y
+    );
+}
+
+- (void)draw:(CGContextRef)context
+{
+    [super draw:context];
+    [self.inner draw:context];
+
+    CGContextSaveGState(context);
+    [self.textColor setStroke];
+    CGContextSetLineWidth(context, self.lineThickness);
+    CGRect bounds = [self displayBounds];
+    CGFloat inset = self.lineThickness / 2.0;
+    CGContextStrokeRect(context, CGRectInset(bounds, inset, inset));
+    CGContextRestoreGState(context);
+}
+
+@end
+
 #pragma mark - MTLineDisplay
 
 @implementation MTLineDisplay

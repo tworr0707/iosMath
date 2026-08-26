@@ -844,6 +844,28 @@ static const NSInteger kMTMaxRecursionDepth = 150;
         MTUnderLine* under = [MTUnderLine new];
         under.innerList = [self buildInternal:true];
         return under;
+    } else if ([command isEqualToString:@"operatorname"]) {
+        BOOL limits = NO;
+        if ([self hasCharacters]) {
+            unichar next = [self getNextCharacter];
+            if (next == '*') {
+                limits = YES;
+            } else {
+                [self unlookCharacter];
+            }
+        }
+        NSString* name = [self readTextArgument];
+        if (!name || _error) {
+            return nil;
+        }
+        return [[MTLargeOperator alloc] initWithOperatorName:name limits:limits];
+    } else if ([command isEqualToString:@"boxed"]) {
+        MTBoxed* boxed = [MTBoxed new];
+        boxed.innerList = [self buildInternal:true];
+        if (!boxed.innerList || _error) {
+            return nil;
+        }
+        return boxed;
     } else {
         MTMathStackCommandSpec* spec = [MTMathAtomFactory stackCommandSpec:command];
         if (spec) {
